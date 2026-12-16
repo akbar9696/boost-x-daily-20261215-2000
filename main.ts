@@ -40,10 +40,15 @@ for (const entry of posts) {
 }
 if (handles.size !== 1) fail("all posts must share one account");
 
+// Keep the summary deterministic: sort ids numerically (BigInt, since
+// X status ids exceed Number.MAX_SAFE_INTEGER) so re-runs diff cleanly.
+const sortedIds = [...ids].sort((a, b) =>
+  BigInt(a) < BigInt(b) ? -1 : BigInt(a) > BigInt(b) ? 1 : 0,
+);
 const summary = {
   account: [...handles][0],
   count: posts.length,
-  status_ids: [...ids],
+  status_ids: sortedIds,
 };
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "posts-summary.json"), JSON.stringify(summary, null, 2) + "\n");
